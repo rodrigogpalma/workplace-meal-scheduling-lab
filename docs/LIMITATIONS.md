@@ -1,0 +1,25 @@
+# Product, Data, and Model Limitations
+
+## 1. Data and Operational Semantics
+- **Synthetic Behavioral Signals**: Employee ratings, participation rates, and historical acceptance interactions are generated using a fixed random seed (`RANDOM_SEED=42`). They model system mechanics and feedback loops rather than real human dining behavior.
+- **Delivery Availability Semantics**: Google Places API (New) provides `businessStatus=OPERATIONAL`, confirming physical venue operation, not corporate catering delivery availability. The system models delivery availability as `unverified`. Allowing unverified candidates to proceed is an explicit prototype assumption rather than a verified operational constraint.
+- **Scheduling Repetition Boundaries**: The scheduler currently enforces within-week place avoidance, non-consecutive cuisine rules, and repetition penalties. During a scheduling run, previously used candidates may re-enter the candidate pool when fewer than four unused eligible candidates remain. Reintroduced candidates retain the repetition penalty. This candidate reuse is strictly within-run behavior; a persistent cross-run rolling 14-day repetition window is not yet implemented.
+- **Missing Public Price Metadata**: Google Places API (New) often omits `priceLevel` or returns `PRICE_LEVEL_UNSPECIFIED`. The system preserves `price_level=None` without falsifying a price level. Budget constraints are not applied when price information is unavailable, meaning budget eligibility is not considered verified. For ranking, the engine uses an internal neutral prototype estimate equivalent to US$18 for `price_fit`. This US$18 value is an internal ranking estimate only: it is not an observed restaurant price, is not supplied by Google Places, and does not overwrite the missing public field.
+- **Informational Attributes**: Attributes such as headcount, order cutoff windows, prep times, and order minimums are modeled as informational prototype fields. They are not yet evaluated as active filtering constraints.
+- **Fully Synthetic Fixtures**: Default fixture entries use fictional restaurant identities, synthetic ratings, and modeled operational attributes (order minimums, delivery status, cutoff times, historical acceptance). These attributes simulate scheduling mechanics and do not represent any real-world establishment. Boundary failure cases use explicitly labeled synthetic entries (`Synthetic ... Candidate`).
+- **Menu Nuance**: The prototype assesses dietary coverage at the restaurant level using cuisine tags, whereas enterprise catering programs require item-level menu ingredients to manage severe allergens.
+
+## 2. Model and Experimentation Limitations
+- **Inconclusive ML Superiority**: On synthetic binary labels (`N_test=100`, `70%` positive), always predicting `Accept` already reaches 70.00% accuracy and 0.8235 F1 at 0.00% specificity. Standardized Logistic Regression reaches higher ROC-AUC (0.7857) because labels come from a synthetic linear logit model, yet drops to 36.67% specificity (`FP=19`) compared to the deterministic baseline's 83.08% precision and 63.33% specificity (`FP=11`).
+- **Label Sparsity & Class Imbalance**: The synthetic dataset contains a 70.0% acceptance rate (350 positive / 150 negative across 500 samples). If a real deployment had substantially higher acceptance than this synthetic dataset, stronger class imbalance would need to be addressed.
+- **Offline Static Partitioning**: Offline stratified splits do not capture temporal feedback latency. In production, employee satisfaction signals arrive days after delivery.
+- **Distribution Shift & Fatigue**: Employee cuisine fatigue shifts across quarters. A static model trained on past interactions may recommend repetitive cuisines if not paired with dynamic diversity constraints.
+
+## 3. External Integration Boundaries
+- **TypeSafe / JEV Status**: `TypeSafeClassifierAdapter` is wired into Google Places cuisine normalization and Admin override-reason auto-classification, delegating strictly to the deterministic rule-based local fallback (`is_live=False`). Live external API integration is not implemented.
+- **Ephemeral Session Storage**: By default, Streamlit sessions store feedback in isolated temporary SQLite databases (deleted on process exit unless `MEAL_SCHEDULER_DB_PATH` is set). Multi-user hosted deployments require authenticated, tenant-scoped persistence.
+- **Unrecorded Human Context**: Operations teams possess qualitative context that software lacks (executive visits, office events, loading dock restrictions). Human Admin override remains essential.
+- **Cold Start**: Newly onboarded companies and newly expanded restaurant territories lack historical acceptance data, requiring the system to rely exclusively on hard constraints and baseline distance/rating features.
+
+## 4. Proprietary Boundary
+- This repository is an independent technical portfolio and learning artifact. It does not use, infer, or reproduce any proprietary algorithms, confidential business metrics, or private datasets.

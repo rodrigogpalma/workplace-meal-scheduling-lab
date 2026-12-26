@@ -1,0 +1,17 @@
+{
+  "company_id": "comp_demo_01",
+  "name": "Demo Company",
+  "office_lat": 35.9940,
+  "office_lng": -78.8986,
+  "employee_count": 85,
+  "subsidy_per_employee": 18.0,
+  "budget_max_per_meal": 26.0,
+  "delivery_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  "delivery_time": "12:00",
+  "cuisine_preferences": ["Mediterranean", "Asian", "Mexican", "Italian", "Salads"],
+  "dietary_targets": ["Vegetarian", "Vegan", "Gluten-Free"],
+  "max_distance_km": 8.0,
+  "repetition_window_days": 14,
+  "min_rating": 4.0,
+  "min_user_ratings_count": 50
+}
