@@ -1,5 +1,7 @@
 # Workplace Meal Scheduling Lab
 
+[Try the interactive demo in English or Portuguese](https://rodrigogpalma.github.io/workplace-meal-scheduling-lab/) · Explore a simplified lunch selection and compare fixed ML results in your browser.
+
 An independent technical product laboratory and portfolio project by **Rodrigo Palma** (Senior Technical Product Manager & AI Product Builder), exploring recommendation, constrained ranking, human-in-the-loop feedback, ML experimentation, and governance for workplace meal scheduling.
 
 ![Meal Scheduling Optimizer Lab — Synthetic Fixture Demo](docs/assets/app_preview.png)

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workplace Meal Scheduling Lab · Rodrigo Palma</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 5%;max-width:1140px;background:#f6f4eb;color:#133d39;font:17px/1.5 system-ui}
+nav,article{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{border-bottom:1px solid #becdc6;padding-bottom:18px}a{color:inherit}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #acbeb7;border-radius:8px;padding:9px;cursor:pointer}
+h1,h2{font:normal clamp(36px,6vw,68px)/1.04 Georgia;margin:24px 0 12px;letter-spacing:-.035em}h2{font-size:32px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;background:#133d39;color:white;padding:24px;border-radius:16px}
+select{display:block;width:100%;color:#133d39;margin-top:6px}article{padding:15px 18px;background:white;border-radius:12px;margin:8px 0}
+article:first-child{border-left:6px solid #ce5127}small{display:block;color:#48645e}strong{white-space:nowrap}
+section{margin:32px 0;border-top:1px solid #becdc6}meter{display:block;width:100%;height:20px}meter::-webkit-meter-optimum-value{background:#21796e}
+</style>
+<nav><b>Rodrigo Palma</b><a href="https://github.com/rodrigogpalma/workplace-meal-scheduling-lab">GitHub ↗</a><button id="lang">PT-BR</button></nav>
+<main id="app"></main>
+<script>
+const rows=[
+  {
+    "name": "Bull City Kitchen",
+    "cuisine": "Mediterranean",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Vegan",
+      "Gluten-Free",
+      "Halal"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 40,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.92,
+    "rating": 4.5
+  },
+  {
+    "name": "Oak & Grain Hearth",
+    "cuisine": "Italian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 50,
+    "cutoff_hours_before": 2.5,
+    "historical_acceptance_rate": 0.88,
+    "rating": 4.6
+  },
+  {
+    "name": "Triangle Rotisserie & Bowls",
+    "cuisine": "Mexican",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 45,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.95,
+    "rating": 4.6
+  },
+  {
+    "name": "Five Points Noodle Bar",
+    "cuisine": "Asian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 60,
+    "cutoff_hours_before": 3,
+    "historical_acceptance_rate": 0.91,
+    "rating": 4.6
+  },
+  {
+    "name": "Carolina Craft Burger Co.",
+    "cuisine": "American",
+    "price_level": 2,
+    "dietary_tags": [
+      "Gluten-Free"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 35,
+    "cutoff_hours_before": 1.5,
+    "historical_acceptance_rate": 0.85,
+    "rating": 4.4
+  },
+  {
+    "name": "Artisan Pasta Lab",
+    "cuisine": "Italian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 55,
+    "cutoff_hours_before": 2.5,
+    "historical_acceptance_rate": 0.82,
+    "rating": 4.5
+  },
+  {
+    "name": "East Durham Asian Street Food",
+    "cuisine": "Asian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 40,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.89,
+    "rating": 4.6
+  },
+  {
+    "name": "Crown & Spice Indian Bistro",
+    "cuisine": "Indian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Vegan",
+      "Halal"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 45,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.87,
+    "rating": 4.6
+  },
+  {
+    "name": "Downtown Panini Co.",
+    "cuisine": "Italian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 40,
+    "cutoff_hours_before": 1.5,
+    "historical_acceptance_rate": 0.86,
+    "rating": 4.6
+  },
+  {
+    "name": "Southern Caribbean Kitchen",
+    "cuisine": "American",
+    "price_level": 2,
+    "dietary_tags": [
+      "Gluten-Free"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 35,
+    "cutoff_hours_before": 1.5,
+    "historical_acceptance_rate": 0.9,
+    "rating": 4.7
+  },
+  {
+    "name": "Nixtamal Taco Lab",
+    "cuisine": "Mexican",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 40,
+    "cutoff_hours_before": 1.5,
+    "historical_acceptance_rate": 0.88,
+    "rating": 4.6
+  },
+  {
+    "name": "Triangle Tacos",
+    "cuisine": "Mexican",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 45,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.81,
+    "rating": 4.3
+  },
+  {
+    "name": "Saffron & Citrus Indian Grill",
+    "cuisine": "Indian",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Vegan",
+      "Halal"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 50,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.93,
+    "rating": 4.7
+  },
+  {
+    "name": "Cedar & Olive Mediterranean",
+    "cuisine": "Mediterranean",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Vegan",
+      "Halal"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 45,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.84,
+    "rating": 4.5
+  },
+  {
+    "name": "Durham Burrito Workshop",
+    "cuisine": "Mexican",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Vegan"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 35,
+    "cutoff_hours_before": 1.5,
+    "historical_acceptance_rate": 0.85,
+    "rating": 4.4
+  },
+  {
+    "name": "Durham Green Table",
+    "cuisine": "Salads",
+    "price_level": 2,
+    "dietary_tags": [
+      "Vegetarian",
+      "Vegan",
+      "Gluten-Free"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 40,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.86,
+    "rating": 4.4
+  },
+  {
+    "name": "Synthetic Out-of-Radius Candidate",
+    "cuisine": "American",
+    "price_level": 2,
+    "dietary_tags": [],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 50,
+    "cutoff_hours_before": 3,
+    "historical_acceptance_rate": 0.7,
+    "rating": 4.5
+  },
+  {
+    "name": "Synthetic Low-Rating Candidate",
+    "cuisine": "American",
+    "price_level": 1,
+    "dietary_tags": [],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 25,
+    "cutoff_hours_before": 1,
+    "historical_acceptance_rate": 0.4,
+    "rating": 3.2
+  },
+  {
+    "name": "Synthetic High-Price Candidate",
+    "cuisine": "French",
+    "price_level": 4,
+    "dietary_tags": [
+      "Vegetarian"
+    ],
+    "is_open_for_delivery": true,
+    "order_minimum_usd": 150,
+    "cutoff_hours_before": 6,
+    "historical_acceptance_rate": 0.65,
+    "rating": 4.8
+  },
+  {
+    "name": "Synthetic Unavailable Candidate",
+    "cuisine": "Salads",
+    "price_level": 2,
+    "dietary_tags": [],
+    "is_open_for_delivery": false,
+    "order_minimum_usd": 40,
+    "cutoff_hours_before": 2,
+    "historical_acceptance_rate": 0.5,
+    "rating": 4.5
+  }
+]
+function recommend(rows,budget,hours,diet,cuisine){
+  const price=[0,12,18,28,48]
+  return rows.filter(x=>x.is_open_for_delivery && price[x.price_level]<=budget &&
+    price[x.price_level]*10>=x.order_minimum_usd && x.cutoff_hours_before<=hours &&
+    (!diet || x.dietary_tags.includes(diet)))
+    .sort((a,b)=>Number(b.cuisine===cuisine)-Number(a.cuisine===cuisine) ||
+      b.historical_acceptance_rate-a.historical_acceptance_rate || b.rating-a.rating)
+}
+const $=id=>document.getElementById(id)
+let pt=false
+const tr=(en,br)=>pt?br:en
+function render(){
+ const prev=Object.fromEntries(new FormData(document.querySelector('form')||document.createElement('form')))
+ function field(id,label,options,initial=''){
+   return '<label>'+label+'<select name="'+id+'">'+options.map(([v,s])=>'<option value="'+v+'" '+(String(prev[id]??initial)===String(v)?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'
+ }
+ const any=['',tr('Any','Qualquer')]
+ $('app').innerHTML='<h1>'+tr('Lunch for ten','Almoço para dez')+'</h1><p>'+tr('Choose a restaurant for the team. Try a vegan menu with only 90 minutes to order.','Escolha um restaurante para a equipe. Experimente um cardápio vegano com apenas 90 minutos de antecedência.')+'</p><form>'+
+ field('budget',tr('Budget per person','Limite por pessoa'),[12,18,28,48].map(v=>[v,'US$ '+v]),18)+
+ field('hours',tr('Time to delivery','Até a entrega'),[1,1.5,2,2.5,3,6].map(v=>[v,v*60+' min']),3)+
+ field('diet',tr('Required option','Opção obrigatória'),[any,...['Vegetarian','Vegan','Gluten-Free','Halal'].map((v,i)=>[v,tr(v,['Vegetariana','Vegana','Sem glúten','Halal'][i])])])+
+ field('cuisine',tr('Preferred cuisine','Cozinha preferida'),[any,...[...new Set(rows.map(x=>x.cuisine))].sort().map(v=>[v,v])])+
+ '</form><div aria-live="polite" id="results"></div><small>'+tr('Simplified preview using 20 synthetic restaurants. We check delivery, estimated cost, minimum order, deadline and diet. Preferred cuisine comes first, then historical acceptance and rating. The full Python scheduler also handles weekly variety.','Prévia simplificada com 20 restaurantes fictícios. Verificamos entrega, custo estimado, pedido mínimo, prazo e dieta. Priorizamos a cozinha preferida, depois a aceitação histórica e a avaliação. O sistema em Python também considera a variedade semanal.')+'</small>'+
+ '<section><h2>'+tr('Which mistakes matter more?','Qual erro pesa mais?')+'</h2><p>'+tr('Fixed experiment · 400 training examples and 100 test cases, all synthetic. The filters above do not affect these scores.','Experimento fixo · 400 exemplos de treino e 100 de teste, todos sintéticos. Os filtros acima não alteram os resultados.')+'</p>'+
+ [[tr('Rules','Regras'),.8000,11,16],[tr('Logistic regression','Regressão logística'),.8662,19,2],[tr('Decision tree','Árvore de decisão'),.8133,19,9]].map(([name,f,p,n])=>'<p><b>'+name+' · F1 '+f.toFixed(4)+'</b><meter min="0" max="1" value="'+f+'" aria-label="F1 '+name+'"></meter>'+p+tr(' false positives · ',' falsos positivos · ')+n+tr(' false negatives',' falsos negativos')+'</p>').join('')+
+ tr('Logistic regression missed 14 fewer accepted meals than the rules but suggested 8 more meals that were rejected. A linear formula generated the labels, favoring logistic regression. Real orders would be needed to validate the choice.','A regressão logística deixou escapar 14 refeições aceitas a menos que as regras, mas sugeriu 8 refeições rejeitadas a mais. A fórmula linear usada para gerar os rótulos favorece a regressão logística. A escolha precisa ser validada com pedidos reais.')+'</section>'
+ document.querySelector('form').onchange=update
+ update()
+}
+function update(){
+ const {budget,hours,diet,cuisine}=Object.fromEntries(new FormData(document.querySelector('form')))
+ const list=recommend(rows,+budget,+hours,diet,cuisine)
+ $('results').innerHTML='<h2>'+list.length+tr(' eligible · top picks',' elegíveis · destaques')+'</h2><div>'+
+ (list.slice(0,3).map(x=>'<article><div><b>'+x.name+'</b><small>'+x.cuisine+' · '+x.cutoff_hours_before*60+' min · '+Math.round(x.historical_acceptance_rate*100)+tr('% accepted','% de aceitação')+'</small></div><strong>≈ US$ '+[0,12,18,28,48][x.price_level]+'</strong></article>').join('')||'<p>'+tr('Try more time or a higher budget while keeping the dietary requirement.','Tente ampliar o prazo ou o orçamento mantendo a restrição alimentar.')+'</p>')+'</div>'
+}
+$('lang').onclick=()=>{pt=!pt;document.documentElement.lang=pt?'pt-BR':'en';$('lang').textContent=pt?'EN':'PT-BR';render()}
+render()
+</script></html>
