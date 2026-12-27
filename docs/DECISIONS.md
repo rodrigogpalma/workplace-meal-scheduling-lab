@@ -156,3 +156,8 @@
   5. Align `AcceptanceExperiment` to the 8 positive `RankingEngine` features, apply train-only z-score standardization inside `SimpleLogisticRegression` (`l2_reg=0.05`), and report a majority-class baseline, specificity (TNR), and `TP / FP / TN / FN` confusion counts.
   6. Add `.github/workflows/ci.yml` with `permissions: contents: read`, SHA-pinned actions, `gitleaks detect --redact`, and zero-credential `pytest`.
 - **Consequences**: Eliminates dead abstractions, removes API keys from URLs, prevents cross-session feedback contamination, strengthens ML evaluation honesty, and verifies every push/PR automatically.
+
+
+## Browser preview
+
+Serve docs/index.html through Pages. The standalone demo uses a snapshot of the synthetic fixture and a simplified one-meal filter for ten diners. Refresh the embedded rows when fixtures change. Distance, quality thresholds and weekly planning stay in Python. The ML panel reports the fixed README experiment independently of the filters.
